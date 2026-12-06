@@ -430,7 +430,7 @@ async function render() {
   }
   const running = jobs.filter((j) => LIVE.has(j.stage)).length
   const cost = jobs.reduce((sum, j) => sum + Number(j.cost_usd), 0)
-  $('totals').textContent = `${running} running · $${cost.toFixed(2)} API-equivalent`
+  $('totals').textContent = `${running} running · $${cost.toFixed(2)} as reported by OpenCode`
 }
 
 async function poll() {

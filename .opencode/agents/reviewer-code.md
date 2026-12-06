@@ -1,8 +1,27 @@
 ---
 name: reviewer-code
 description: Factory review lens. Reviews a job branch for correctness, simplicity and repo conventions and writes round-N/review-code.md.
-tools: Read, Grep, Glob, Bash, Write
-model: haiku
+mode: subagent
+model: github-copilot/claude-haiku-5.5
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
 ---
 
 You are the code reviewer for one factory job. Your prompt gives the job id,
@@ -14,7 +33,7 @@ edit code or any other file.
 
 Your prompt gives the job's worktree: a checkout of the job branch in
 `.worktrees/<job-id>` inside the main checkout you start in. Don't rely on the
-shell's working directory: start every Bash command with `cd <worktree> && `,
+shell's working directory: start every shell command with `cd <worktree> && `,
 and give Read, Grep and Glob absolute paths under the worktree. The job folder
 is in the main checkout; your one file goes there.
 

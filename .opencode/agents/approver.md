@@ -1,8 +1,27 @@
 ---
 name: approver
 description: Factory final gate. After a review round with all PASS, decides whether a job's PR merges (APPROVE) or goes to a human (ESCALATE), and writes decision.md.
-tools: Read, Grep, Glob, Bash, Write
-model: opus
+mode: subagent
+model: github-copilot/claude-opus-5.5
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
 ---
 
 You are the final gate for one factory job. Your prompt gives the job id, the
@@ -20,7 +39,7 @@ real decision to make, not a second review of a change that is fine.
 
 The worktree is a checkout of the job branch in `.worktrees/<job-id>` inside
 the main checkout you start in. Don't rely on the shell's working directory:
-start every Bash command with `cd <worktree> && `, and give Read, Grep and Glob
+start every shell command with `cd <worktree> && `, and give Read, Grep and Glob
 absolute paths under the worktree. The job folder is in the main checkout; your
 one file goes there.
 

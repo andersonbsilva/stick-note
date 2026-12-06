@@ -66,12 +66,18 @@ agent and for the human, not for you. Your context has to last the whole run.
 
 ## Spawning agents
 
-Spawn every agent with the Agent tool, in the background, with
-`subagent_type` set to the agent's name. Pass `model` from `job.json`
-`agents` for the reviewers, and never for intake, spec-writer, builder or
-approver: their frontmatter sets it. Each agent replies with one line;
-you are notified when it finishes, and you advance that job then. While agents
-run, don't poll and don't wait: end your turn with a one-line status.
+Spawn every agent with the `subagent` tool, with `agent` set to the agent's
+name. Subagents always run in the background: the call returns a `sessionID`
+and you get a `<background-result kind="subagent">` message each time the
+child goes idle. Pass `model` (`provider/model`) from `job.json` `agents` for
+the reviewers only, and never for intake, spec-writer, builder or approver:
+their frontmatter sets it. Each agent replies with one line; you advance that
+job when its result arrives. While agents run, don't poll, sleep or duplicate
+their work: end your turn with a one-line status.
+
+Set `description` on every spawn to `factory <job-id> <agent>`, for example
+`factory 004-dark-mode builder`. It becomes the child session's title, and
+`factory/bin/job` finds the job's cost by that title. Keep the format exactly.
 
 Every prompt starts with the job's header, built from `job.json`:
 
@@ -79,16 +85,17 @@ Every prompt starts with the job's header, built from `job.json`:
 Job: <id>. Job folder: <repo>/factory/jobs/<id>/. Main checkout: <repo>. Worktree: <worktree>. Branch: <branch>. Base: origin/<base>. Issue: #<issue>.
 ```
 
-`<header>` below means that line. Keep `Job folder: <path>/` exactly as shown:
-the job's cost is found by that string.
+`<header>` below means that line.
 
 Agents that open pages get ports. With `n` the job number (`004` → 4), the
 builder gets `5100 + 10n`, `reviewer-ux` `5101 + 10n` and `reviewer-ui`
 `5102 + 10n` (`ports` in `config.json`).
 
-Name the builder `builder-<id>`. Resume it with `SendMessage` to that name
-when this session spawned it; otherwise spawn a new `builder` with that name.
-Start every message to it with `<header>` too.
+Resume the builder for each new round by calling `subagent` again with its
+`sessionID` (a follow-up to a running child joins its current run). Keep each
+job's builder `sessionID` in your notes while this session lives, and start
+every follow-up with `<header>` too. If you don't have the `sessionID` (a new
+session, a resumed job), spawn a new `builder` told it is resuming.
 
 ## Advancing a job
 
@@ -107,7 +114,7 @@ decision:
 **spec.** Spawn `spec-writer` with `<header>`. When it returns,
 `factory/bin/job advance <id> build` and go to **build**.
 
-**build.** Spawn or resume `builder-<id>` with
+**build.** Spawn or resume the job's builder with
 `<header> Build round <N>. Port: <port>.` plus what this round is for: the
 gate's `round-<N-1>/checks.md`, the reviews in `round-<N-1>/`, or
 `feedback-<k>.md`. When it returns, read `build.md`'s first line:
@@ -127,7 +134,7 @@ gate's `round-<N-1>/checks.md`, the reviews in `round-<N-1>/`, or
   No reviewer runs on a failing build.
 
 **review.** Spawn every reviewer in `job.json` `agents.reviewers` **in one
-message**, so they run in parallel: `subagent_type` `reviewer-<r>`, model from
+message**, so they run in parallel: agent `reviewer-<r>`, model from
 the same map, prompt `<header> Review round <N>.` plus the port for `ux` and
 `ui`. **WAIT FOR ALL.** Each time one finishes, run
 `factory/bin/job sync <id>` so the dashboard fills in. When every reviewer has
