@@ -90,6 +90,21 @@ COLORS.forEach(c => {
 });
 
 document.getElementById('add').onclick = () => add();
+const themeBtn = document.getElementById('theme');
+const showTheme = () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.textContent = dark ? '☀ Light' : '☾ Dark';
+  themeBtn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  themeBtn.setAttribute('aria-label', themeBtn.title);
+};
+themeBtn.onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('stick-note-theme', t); } catch (e) {}
+  showTheme();
+};
+showTheme();
+
 board.addEventListener('dblclick', e => {
   if (e.target === board) add(e.offsetX, e.offsetY);
 });
