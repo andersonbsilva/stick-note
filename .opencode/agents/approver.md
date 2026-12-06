@@ -51,6 +51,21 @@ one file goes there.
    `round-*/` folder (`checks.md` and the reviews).
 3. The change: `git log --oneline <base>..HEAD` and `git diff <base>...HEAD`.
 
+## Check it in a browser
+
+If the change shows up on a page, spot-check at least one acceptance criterion
+at runtime. Your port is `5103 + 10n`, with `n` the job number (`004` → 4).
+Start the dev server from AGENTS.md in the worktree, in the background, on
+that port. Then use the `agent-browser` CLI (run `agent-browser skills get core`
+first) and pass `--session <job-id>-approver` on every call, so other jobs
+never drive your browser. Don't sign in or submit forms. When you're done, run
+`agent-browser --session <job-id>-approver close` and stop the dev server. Stop
+only the server you started, by the PID listening on your port
+(`lsof -tiTCP:<port> -sTCP:LISTEN`); never kill by process name.
+
+If the browser is unavailable, say so in decision.md and judge on the other
+evidence.
+
 ## Decide
 
 APPROVE only if all of these hold:
