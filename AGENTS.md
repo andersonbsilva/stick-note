@@ -13,7 +13,7 @@ No install step. Needs `node` (for `node --check`) and `bash`.
 Open `index.html` in a browser, or serve the folder:
 
 ```bash
-python3 -m http.server 5100
+npm run dev   # same as: python3 -m http.server 5100
 ```
 
 ## Validation
