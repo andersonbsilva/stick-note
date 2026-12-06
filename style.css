@@ -26,6 +26,7 @@ body { margin: 0; font-family: var(--font-ui); font-size: var(--text-md); backgr
 .toolbar button:active { background: var(--btn-active); transform: translateY(1px); }
 .toolbar button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .hint { margin-left: auto; font-size: var(--text-sm); color: var(--bar-muted); }
+@media (max-width: 600px) { .toolbar { flex-wrap: wrap; gap: var(--space-2) var(--space-3); } .hint { flex-basis: 100%; text-align: right; } }
 #colors { display: flex; align-items: center; gap: var(--space-2); }
 .swatch { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--swatch-border); cursor: pointer; transition: box-shadow var(--ease), transform var(--ease); }
 .swatch:hover { transform: scale(1.12); }
